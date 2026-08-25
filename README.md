@@ -9,8 +9,10 @@ how it was built.
 ## Setup
 
 ```
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
+(Using `python -m pip` rather than plain `pip` avoids the same kind of
+PATH issue noted below for `uvicorn`/`pytest`.)
 
 Requires **Classic Outlook** (the desktop app registered with Windows' MAPI
 subsystem — not the "New Outlook" app) to be installed on this machine, with
@@ -33,8 +35,11 @@ one stops that half of the app.
 
 **Terminal 1 — API + portal:**
 ```
-uvicorn app.main:app
+python -m uvicorn app.main:app
 ```
+(Using `python -m uvicorn` instead of plain `uvicorn` avoids "not
+recognized" errors when `pip install --user` put uvicorn's own command
+somewhere not on your PATH — this way Python finds it directly.)
 Leave it running, then open `http://127.0.0.1:8000/` in a browser. You'll
 see a **DocketTrack** login screen — type any name and any password and
 click **Sign In** (this login is cosmetic only, for how the demo looks; it
@@ -48,6 +53,7 @@ connection mid-demo. It's only useful while actively editing code.
 ```
 python -m app.watcher
 ```
+(Already uses `python -m`, so no PATH issue here.)
 The first time it connects to Outlook, it may trigger a security prompt
 ("A program is trying to access your mailbox") — click **Allow** (and tick
 "allow access for N minutes" if offered), or the watcher will appear to
@@ -75,8 +81,10 @@ mailbox, or something about Outlook's setup looks off, see
 ## Running the automated tests
 
 ```
-pytest
+python -m pytest
 ```
+(Same reasoning as above — plain `pytest` may not be on PATH depending on
+how it was installed.)
 
 Covers the classifier, extractor, storage, and API layers. The Outlook
 watcher itself is verified manually (see the plan's Task 6, Step 3) since it
