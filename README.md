@@ -12,8 +12,18 @@ how it was built.
 pip install -r requirements.txt
 ```
 
-Requires Outlook to be installed and signed in on this machine (the watcher
-talks to it via COM/MAPI — no separate credentials needed).
+Requires **Classic Outlook** (the desktop app registered with Windows' MAPI
+subsystem — not the "New Outlook" app) to be installed on this machine, with
+a mail profile already set up and selected as the default. The watcher talks
+to it via COM/MAPI, so it uses whatever account that default profile has —
+no separate credentials are given to the script itself.
+
+If Outlook prompts you through an account setup wizard when the watcher
+first runs, or `Control Panel → Mail` shows no profiles even though you use
+Outlook daily, see
+[`docs/outlook-account-setup-troubleshooting.md`](docs/outlook-account-setup-troubleshooting.md)
+— you're very likely using New Outlook day-to-day, which Classic Outlook
+COM automation can't see.
 
 ## Running the demo
 
@@ -27,13 +37,27 @@ Two processes run side by side:
 
 2. **Outlook watcher** (in a separate terminal):
    ```
-   python -m app.watcher
+   python -u -m app.watcher
    ```
+   The `-u` flag matters if you're running this through any kind of
+   automated/background process rather than typing it directly into your own
+   terminal — without it, Python can buffer the output so it looks stuck
+   even when it's working fine. Typed directly into a normal terminal, plain
+   `python -m app.watcher` is fine too.
+
    The first time the watcher connects to Outlook, it may trigger a security prompt ("A program is trying to access your mailbox") — click Allow (and consider checking "allow access for N minutes" if offered) or the watcher will appear to hang.
 
 Send a test email matching the format in spec section 5 (subject + labeled
 lines for Docket Number / Exam / Parcel Type / Direction / Client / Date).
-Within ~15 seconds it should appear in the portal table automatically.
+It should appear in the portal table within ~15 seconds of Outlook actually
+receiving it — but Outlook syncs Gmail on its own schedule, separate from
+the watcher's poll interval, so if it's taking a while press **F9** in
+Outlook (Send/Receive All Folders) to force an immediate check.
+
+If the watcher sits silent for a long time on a real (not brand new)
+mailbox, or something about Outlook's setup looks off, see
+[`docs/outlook-account-setup-troubleshooting.md`](docs/outlook-account-setup-troubleshooting.md)
+— it covers four real issues hit getting this running, including that one.
 
 ## Running the automated tests
 
