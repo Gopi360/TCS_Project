@@ -1,3 +1,40 @@
 <!doctype html>
-<title>Docket Portal</title>
-<p>Loading...</p>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Docket Portal</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Docket Tracking</h1>
+    <div class="controls">
+      <input id="search" type="search" placeholder="Search dockets..." aria-label="Search dockets" />
+      <a id="export-link" class="export-btn" href="/api/dockets/export">Export CSV</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="table-wrap">
+      <table id="dockets-table">
+        <thead>
+          <tr>
+            <th data-key="docket_number">Docket #</th>
+            <th data-key="client_name">Client</th>
+            <th data-key="direction">Direction</th>
+            <th data-key="parcel_type">Parcel Type</th>
+            <th data-key="date">Date</th>
+            <th data-key="exam_name">Exam</th>
+          </tr>
+        </thead>
+        <tbody id="dockets-body">
+        </tbody>
+      </table>
+      <p id="empty-state" hidden>No dockets yet. Waiting for new emails...</p>
+    </div>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
