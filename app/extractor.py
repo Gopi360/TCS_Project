@@ -37,15 +37,16 @@ def _parse_date(raw):
 
 
 def extract_fields(subject: str, body: str, received_at: datetime) -> dict:
-    date_value = _parse_date(_find(body, "date_raw")) or received_at.date()
+    text = f"{subject}\n{body}"
+    date_value = _parse_date(_find(text, "date_raw")) or received_at.date()
 
     return {
-        "docket_number": _find(body, "docket_number"),
-        "client_name": _find(body, "client_name"),
-        "direction": _parse_direction(_find(body, "direction_raw")),
-        "parcel_type": _find(body, "parcel_type"),
+        "docket_number": _find(text, "docket_number"),
+        "client_name": _find(text, "client_name"),
+        "direction": _parse_direction(_find(text, "direction_raw")),
+        "parcel_type": _find(text, "parcel_type"),
         "date": date_value.isoformat(),
-        "exam_name": _find(body, "exam_name"),
+        "exam_name": _find(text, "exam_name"),
         "source_email_subject": subject,
         "received_at": received_at.isoformat(timespec="seconds"),
     }

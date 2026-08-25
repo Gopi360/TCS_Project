@@ -34,7 +34,15 @@ function render() {
     tbody.appendChild(tr);
   }
 
-  emptyState.hidden = rows.length !== 0;
+  if (currentDockets.length === 0) {
+    emptyState.textContent = "No dockets yet. Waiting for new emails...";
+    emptyState.hidden = false;
+  } else if (rows.length === 0) {
+    emptyState.textContent = "No dockets match your search.";
+    emptyState.hidden = false;
+  } else {
+    emptyState.hidden = true;
+  }
 }
 
 async function fetchDockets() {

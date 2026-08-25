@@ -37,8 +37,9 @@ def export_dockets():
     writer.writeheader()
     writer.writerows(rows)
     output.seek(0)
+    csv_content = "﻿" + output.getvalue()
     return StreamingResponse(
-        iter([output.getvalue()]),
+        iter([csv_content]),
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=dockets.csv"},
     )

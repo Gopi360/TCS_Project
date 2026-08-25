@@ -2,6 +2,8 @@ import importlib
 
 from fastapi.testclient import TestClient
 
+from app import db
+
 
 def _client():
     import app.main as main
@@ -17,8 +19,6 @@ def test_list_dockets_empty(temp_db):
     assert response.status_code == 200
     assert response.json() == []
 
-
-from app import db
 
 SAMPLE_FIELDS = {
     "docket_number": "DKT-2026-00456",

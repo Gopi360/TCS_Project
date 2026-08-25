@@ -44,3 +44,13 @@ def test_extract_fields_recognizes_received_direction():
     result = extract_fields(SAMPLE_SUBJECT, body, received_at)
 
     assert result["direction"] == "received"
+
+
+def test_extract_fields_finds_docket_number_from_subject_when_labeled_there():
+    subject_with_label = "Docket Number: DKT-2026-00999"
+    body_without_docket_number_line = "Client: ABC Testing Services\nExam: B.Tech CSE Semester Exam\n"
+    received_at = datetime(2026, 8, 25, 9, 0, 0)
+
+    result = extract_fields(subject_with_label, body_without_docket_number_line, received_at)
+
+    assert result["docket_number"] == "DKT-2026-00999"
