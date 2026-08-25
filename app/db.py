@@ -22,16 +22,15 @@ def _resolve_path(db_path):
 
 
 def init_db(db_path=None):
-    conn = sqlite3.connect(_resolve_path(db_path))
     try:
+        conn = sqlite3.connect(_resolve_path(db_path))
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute(SCHEMA)
         conn.commit()
+        conn.close()
     except Exception as exc:
         print(f"db.init_db failed: {exc}")
         raise
-    finally:
-        conn.close()
 
 
 def get_connection(db_path=None):
