@@ -1,0 +1,12 @@
+.superpowers/
+
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+dockets.db
+dockets.db-wal
+dockets.db-shm
