@@ -27,32 +27,45 @@ COM automation can't see.
 
 ## Running the demo
 
-Two processes run side by side:
+You need **2 terminals**, both opened in this project folder
+(`E:\TCS PROJECT`). Leave both running for the whole demo — closing either
+one stops that half of the app.
 
-1. **API + portal:**
-   ```
-   uvicorn app.main:app --reload
-   ```
-   Open `http://127.0.0.1:8000/` in a browser.
+**Terminal 1 — API + portal:**
+```
+uvicorn app.main:app
+```
+Leave it running, then open `http://127.0.0.1:8000/` in a browser. You'll
+see a **DocketTrack** login screen — type any name and any password and
+click **Sign In** (this login is cosmetic only, for how the demo looks; it
+doesn't guard anything real — see "What's not built yet").
 
-2. **Outlook watcher** (in a separate terminal):
-   ```
-   python -u -m app.watcher
-   ```
-   The `-u` flag matters if you're running this through any kind of
-   automated/background process rather than typing it directly into your own
-   terminal — without it, Python can buffer the output so it looks stuck
-   even when it's working fine. Typed directly into a normal terminal, plain
-   `python -m app.watcher` is fine too.
+Don't add `--reload` for the actual demo run — it restarts the server
+whenever a project file changes, which can drop the portal's live
+connection mid-demo. It's only useful while actively editing code.
 
-   The first time the watcher connects to Outlook, it may trigger a security prompt ("A program is trying to access your mailbox") — click Allow (and consider checking "allow access for N minutes" if offered) or the watcher will appear to hang.
+**Terminal 2 — Outlook watcher:**
+```
+python -m app.watcher
+```
+The first time it connects to Outlook, it may trigger a security prompt
+("A program is trying to access your mailbox") — click **Allow** (and tick
+"allow access for N minutes" if offered), or the watcher will appear to
+hang until you do.
 
-Send a test email matching the format in spec section 5 (subject + labeled
-lines for Docket Number / Exam / Parcel Type / Direction / Client / Date).
-It should appear in the portal table within ~15 seconds of Outlook actually
-receiving it — but Outlook syncs Gmail on its own schedule, separate from
-the watcher's poll interval, so if it's taking a while press **F9** in
-Outlook (Send/Receive All Folders) to force an immediate check.
+If you're instead launching this command through some automated/background
+process rather than typing it into your own terminal, use
+`python -u -m app.watcher` — the `-u` prevents Python from silently
+buffering the output so it looks stuck when it isn't. Typed directly into
+your own terminal window, plain `python -m app.watcher` is fine.
+
+**Then, to test it live:** send a test email matching the format in spec
+section 5 (subject + labeled lines for Docket Number / Exam / Parcel Type /
+Direction / Client / Date). It should appear in the portal table within
+~15 seconds of Outlook actually receiving it — but Outlook syncs Gmail on
+its own schedule, separate from the watcher's poll interval, so if it's
+taking a while press **F9** in Outlook (Send/Receive All Folders) to force
+an immediate check.
 
 If the watcher sits silent for a long time on a real (not brand new)
 mailbox, or something about Outlook's setup looks off, see
@@ -71,6 +84,8 @@ depends on a live Outlook session.
 
 ## What's not built yet
 
-Auth/login, add/edit/delete, docket status/lifecycle, admin audit log,
-PostgreSQL/Docker/CI, and Excel migration are deferred to Phase 2 — see
-spec section 8.
+The portal has a login screen, but it's **cosmetic only** — any name and
+password gets you in, and the API underneath has no real protection. Real
+authentication, add/edit/delete, docket status/lifecycle, an admin audit
+log, PostgreSQL/Docker/CI, and Excel migration are all deferred to Phase 2
+— see spec section 8.
