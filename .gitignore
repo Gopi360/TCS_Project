@@ -10,3 +10,5 @@ venv/
 dockets.db
 dockets.db-wal
 dockets.db-shm
+
+.playwright-mcp/
