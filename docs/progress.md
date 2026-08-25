@@ -1,9 +1,10 @@
 # TCS iON Docket Tracking Automation — Progress
 
-> Status: design spec written and committed, awaiting user review. Resume by asking
-> the user if they've reviewed `docs/superpowers/specs/2026-08-24-docket-prototype-design.md`
-> and want any changes — if approved, invoke the writing-plans skill to turn it into
-> an implementation plan (per the brainstorming skill's architectural path).
+> Status: spec approved by user (2026-08-25). Implementation plan written to
+> `docs/superpowers/plans/2026-08-25-docket-prototype-plan.md` (7 tasks: scaffolding+DB,
+> classifier, extractor, FastAPI API, frontend portal, Outlook watcher, run docs/README).
+> Resume by checking which execution mode the user picked (subagent-driven vs. inline)
+> and continuing from the first unchecked task in the plan.
 
 ## Context
 
