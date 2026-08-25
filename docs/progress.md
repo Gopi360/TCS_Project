@@ -1,10 +1,12 @@
 # TCS iON Docket Tracking Automation — Progress
 
-> Status: spec approved by user (2026-08-25). Implementation plan written to
-> `docs/superpowers/plans/2026-08-25-docket-prototype-plan.md` (7 tasks: scaffolding+DB,
-> classifier, extractor, FastAPI API, frontend portal, Outlook watcher, run docs/README).
-> Resume by checking which execution mode the user picked (subagent-driven vs. inline)
-> and continuing from the first unchecked task in the plan.
+> Status: prototype build complete (2026-08-25). All 7 tasks in
+> `docs/superpowers/plans/2026-08-25-docket-prototype-plan.md` implemented on branch
+> `feat/docket-prototype`, task-reviewed, and passed a final whole-branch review (one
+> fix wave for 3 Important + 5 Minor cross-task findings, then a clean scoped re-review).
+> Full suite: 13/13 passing. See `README.md` at the repo root for how to run the demo.
+> Resume by checking whether the branch has been merged to main yet (via
+> `superpowers:finishing-a-development-branch`) — if not, that's the next step.
 
 ## Context
 
@@ -25,10 +27,20 @@ not to be production-ready yet.
 
 ## Where things stand
 
-The brainstorming process (architectural path) is complete for the prototype:
-questions asked, design presented section-by-section and approved, spec written and
-committed. **Next step once the user reviews the spec:** invoke the `writing-plans`
-skill to produce an implementation plan, then build.
+The prototype is built and reviewed. What's on branch `feat/docket-prototype`:
+config + SQLite storage, classifier, extractor, FastAPI list/export API, the
+responsive portal frontend, the Outlook COM watcher, and a README with run
+instructions. A final whole-branch review (opus, ran the suite plus a live
+integration probe) found 3 Important cross-task findings — a wrong UTC offset on
+stored `received_at`, a startup watermark that could backfill the whole inbox if
+the seed email got deleted, and a classifier/extractor scan-scope mismatch that
+could silently drop a valid docket email — all fixed in one fix wave and
+confirmed clean on re-review. Known, deliberately-deferred rough edges (Phase 2):
+keyboard/aria-sort on the table, CSV export header test coverage, `print()`
+instead of `logging`, no docket_number uniqueness constraint. Full detail and the
+list of every ruling made during the build is in the SDD ledger history (now
+folded into git history — the workspace itself was deleted after the branch
+passed final review, per the subagent-driven-development skill's finish step).
 
 Full design lives in
 `docs/superpowers/specs/2026-08-24-docket-prototype-design.md` — read that file for
@@ -70,8 +82,13 @@ Phase 2 backlog). Summary below for quick orientation only.
 
 ## Next steps
 
-1. Wait for user to review the committed spec (they said they'll check in the morning).
-2. If changes requested: update the spec file, re-run the quick self-review, re-confirm.
-3. If approved as-is: invoke `writing-plans` skill to create the implementation plan
-   (no further brainstorming needed — spec is final per architectural-path process).
-4. Then implement following the plan (TDD per project conventions where applicable).
+1. Merge `feat/docket-prototype` (use `superpowers:finishing-a-development-branch`
+   to decide how — this repo has no GitHub remote configured, so that's a local
+   merge decision, not a PR).
+2. Do a real end-to-end dry run against live Outlook before the actual manager
+   demo — the pipeline has been verified by unit tests and an integration probe,
+   but the live watcher-to-Outlook COM connection itself has never completed a
+   full run (it hit Outlook's security prompt during Task 6's verification).
+   Be ready to click "Allow" on that prompt.
+3. After the demo: revisit the Phase 2 backlog in the design spec (§8) based on
+   the manager's reaction and any real sample emails they forward.

@@ -72,7 +72,7 @@ E:\TCS PROJECT\
 - Produces: `config.DB_PATH` (pathlib.Path), `config.POLL_INTERVAL_SECONDS` (int), `config.DOCKET_TOKEN_PATTERN` (str regex), `config.CONTEXT_KEYWORDS` (tuple[str])
 - Produces: `db.init_db(db_path=None) -> None`, `db.get_connection(db_path=None) -> sqlite3.Connection`, `db.insert_docket(fields: dict, db_path=None) -> int`, `db.list_dockets(db_path=None) -> list[dict]`
 
-- [ ] **Step 1: Create the project skeleton and requirements file**
+- [x] **Step 1: Create the project skeleton and requirements file**
 
 Create `requirements.txt`:
 
@@ -90,7 +90,7 @@ Install dependencies:
 
 Run: `pip install -r requirements.txt`
 
-- [ ] **Step 2: Write `app/config.py`**
+- [x] **Step 2: Write `app/config.py`**
 
 ```python
 from pathlib import Path
@@ -106,7 +106,7 @@ DOCKET_TOKEN_PATTERN = r"\bDKT-\d{4}-\d{5}\b"
 CONTEXT_KEYWORDS = ("docket", "parcel", "hdd", "exam", "shipment")
 ```
 
-- [ ] **Step 3: Write the failing test for `db.init_db`**
+- [x] **Step 3: Write the failing test for `db.init_db`**
 
 Create `tests/test_db.py`:
 
@@ -127,12 +127,12 @@ def test_init_db_creates_dockets_table(tmp_path):
     conn.close()
 ```
 
-- [ ] **Step 4: Run test to verify it fails**
+- [x] **Step 4: Run test to verify it fails**
 
 Run: `pytest tests/test_db.py -v`
 Expected: FAIL with `ModuleNotFoundError` or `AttributeError` (no `db` module / no `init_db` yet).
 
-- [ ] **Step 5: Write `app/db.py`**
+- [x] **Step 5: Write `app/db.py`**
 
 ```python
 import sqlite3
@@ -207,12 +207,12 @@ def list_dockets(db_path=None) -> list:
     return [dict(row) for row in rows]
 ```
 
-- [ ] **Step 6: Run test to verify it passes**
+- [x] **Step 6: Run test to verify it passes**
 
 Run: `pytest tests/test_db.py -v`
 Expected: PASS
 
-- [ ] **Step 7: Write and run the insert/list roundtrip test**
+- [x] **Step 7: Write and run the insert/list roundtrip test**
 
 Add to `tests/test_db.py`:
 
@@ -244,7 +244,7 @@ def test_insert_and_list_docket(tmp_path):
 Run: `pytest tests/test_db.py -v`
 Expected: PASS (both tests)
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add requirements.txt app/__init__.py app/config.py app/db.py tests/__init__.py tests/test_db.py
@@ -263,7 +263,7 @@ git commit -m "feat: add config and SQLite storage module for docket prototype"
 - Consumes: `config.DOCKET_TOKEN_PATTERN`, `config.CONTEXT_KEYWORDS`
 - Produces: `classifier.classify_email(subject: str, body: str) -> bool`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `tests/test_classifier.py`:
 
@@ -297,12 +297,12 @@ def test_classify_rejects_token_without_keyword():
     assert classify_email("Reference DKT-2026-00456", "Please review the attached report.") is False
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_classifier.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'app.classifier'`
 
-- [ ] **Step 3: Write `app/classifier.py`**
+- [x] **Step 3: Write `app/classifier.py`**
 
 ```python
 import re
@@ -319,12 +319,12 @@ def classify_email(subject: str, body: str) -> bool:
     return has_token and has_keyword
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_classifier.py -v`
 Expected: PASS (all 4 tests)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/classifier.py tests/test_classifier.py
@@ -343,7 +343,7 @@ git commit -m "feat: add docket email classifier"
 - Consumes: none (pure regex against email text)
 - Produces: `extractor.extract_fields(subject: str, body: str, received_at: datetime) -> dict` returning keys `docket_number, client_name, direction, parcel_type, date, exam_name, source_email_subject, received_at` (all strings; `date` and `received_at` are ISO-formatted strings)
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Create `tests/test_extractor.py`:
 
@@ -396,12 +396,12 @@ def test_extract_fields_recognizes_received_direction():
     assert result["direction"] == "received"
 ```
 
-- [ ] **Step 2: Run tests to verify they fail**
+- [x] **Step 2: Run tests to verify they fail**
 
 Run: `pytest tests/test_extractor.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'app.extractor'`
 
-- [ ] **Step 3: Write `app/extractor.py`**
+- [x] **Step 3: Write `app/extractor.py`**
 
 ```python
 import re
@@ -457,12 +457,12 @@ def extract_fields(subject: str, body: str, received_at: datetime) -> dict:
     }
 ```
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 Run: `pytest tests/test_extractor.py -v`
 Expected: PASS (all 3 tests)
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/extractor.py tests/test_extractor.py
@@ -483,7 +483,7 @@ git commit -m "feat: add docket field extractor"
 - Consumes: `db.init_db`, `db.insert_docket`, `db.list_dockets`, `config.DB_PATH`
 - Produces: `main.app` (FastAPI instance) with `GET /api/dockets` (JSON list) and `GET /api/dockets/export` (CSV download)
 
-- [ ] **Step 1: Write the shared temp-db fixture**
+- [x] **Step 1: Write the shared temp-db fixture**
 
 Create `tests/conftest.py`:
 
@@ -503,7 +503,7 @@ def temp_db(tmp_path, monkeypatch):
 
 This works because `app/db.py` looks up `config.DB_PATH` at call time (via `_resolve_path`), not at import time, so monkeypatching the attribute before a call takes effect.
 
-- [ ] **Step 2: Write a placeholder static page so the static mount has something to serve**
+- [x] **Step 2: Write a placeholder static page so the static mount has something to serve**
 
 Create `static/index.html`:
 
@@ -513,7 +513,7 @@ Create `static/index.html`:
 <p>Loading...</p>
 ```
 
-- [ ] **Step 3: Write the failing test for the empty dockets list**
+- [x] **Step 3: Write the failing test for the empty dockets list**
 
 Create `tests/test_api.py`:
 
@@ -538,12 +538,12 @@ def test_list_dockets_empty(temp_db):
     assert response.json() == []
 ```
 
-- [ ] **Step 4: Run test to verify it fails**
+- [x] **Step 4: Run test to verify it fails**
 
 Run: `pytest tests/test_api.py -v`
 Expected: FAIL with `ModuleNotFoundError: No module named 'app.main'`
 
-- [ ] **Step 5: Write `app/main.py`**
+- [x] **Step 5: Write `app/main.py`**
 
 ```python
 import csv
@@ -597,12 +597,12 @@ app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
 
 Note: API routes are declared before the `app.mount("/", ...)` catch-all so `/api/dockets` and `/api/dockets/export` are matched first.
 
-- [ ] **Step 6: Run test to verify it passes**
+- [x] **Step 6: Run test to verify it passes**
 
 Run: `pytest tests/test_api.py -v`
 Expected: PASS
 
-- [ ] **Step 7: Write and run the populated-list and export tests**
+- [x] **Step 7: Write and run the populated-list and export tests**
 
 Add to `tests/test_api.py`:
 
@@ -648,7 +648,7 @@ def test_export_returns_csv_with_docket_row(temp_db):
 Run: `pytest tests/test_api.py -v`
 Expected: PASS (all 3 tests)
 
-- [ ] **Step 8: Commit**
+- [x] **Step 8: Commit**
 
 ```bash
 git add app/main.py static/index.html tests/conftest.py tests/test_api.py
@@ -668,7 +668,7 @@ git commit -m "feat: add FastAPI list/export endpoints for dockets"
 - Consumes: `GET /api/dockets` (JSON array of docket objects with keys `id, docket_number, client_name, direction, parcel_type, date, exam_name, received_at`), `GET /api/dockets/export` (CSV download link)
 - Produces: a browser-visible portal; no new Python interfaces
 
-- [ ] **Step 1: Replace `static/index.html` with the full page structure**
+- [x] **Step 1: Replace `static/index.html` with the full page structure**
 
 ```html
 <!doctype html>
@@ -713,7 +713,7 @@ git commit -m "feat: add FastAPI list/export endpoints for dockets"
 </html>
 ```
 
-- [ ] **Step 2: Write `static/style.css`**
+- [x] **Step 2: Write `static/style.css`**
 
 ```css
 :root {
@@ -824,7 +824,7 @@ tbody tr:nth-child(even) {
 }
 ```
 
-- [ ] **Step 3: Write `static/app.js`**
+- [x] **Step 3: Write `static/app.js`**
 
 ```javascript
 const POLL_INTERVAL_MS = 5000;
@@ -896,7 +896,7 @@ fetchDockets();
 setInterval(fetchDockets, POLL_INTERVAL_MS);
 ```
 
-- [ ] **Step 4: Manually verify the portal in a browser**
+- [x] **Step 4: Manually verify the portal in a browser**
 
 Run: `uvicorn app.main:app --reload`
 
@@ -908,7 +908,7 @@ Open `http://127.0.0.1:8000/` in a browser. Confirm:
 - The "Export CSV" link downloads a CSV containing the row.
 - Resize the browser to a narrow (mobile) width and confirm the layout stays usable (search box stacks, table scrolls horizontally instead of overflowing the page).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add static/index.html static/style.css static/app.js
@@ -928,7 +928,7 @@ git commit -m "feat: build responsive live-updating docket portal frontend"
 
 This module is not unit-tested (spec §7 — it depends on a live Outlook session); it is verified manually in Step 3 below.
 
-- [ ] **Step 1: Write `app/watcher.py`**
+- [x] **Step 1: Write `app/watcher.py`**
 
 ```python
 import time
@@ -1012,12 +1012,12 @@ Design notes for the implementer:
 - Non-matching mail is skipped silently by returning `None` from `_process_item` — no error, no log noise beyond the print for matches.
 - Every Outlook COM call is wrapped in try/except (per the user's global "every API call needs try/catch" rule): a per-item processing error is logged and skipped without killing the loop, and a per-poll-cycle error is logged and retried on the next cycle rather than crashing the whole watcher process.
 
-- [ ] **Step 2: Static sanity check (no live Outlook required)**
+- [x] **Step 2: Static sanity check (no live Outlook required)**
 
 Run: `python -c "import app.watcher"`
 Expected: no import errors (confirms `win32com` is installed and the module is syntactically valid). This does not exercise Outlook itself.
 
-- [ ] **Step 3: Manual live verification (requires Outlook running on this machine)**
+- [x] **Step 3: Manual live verification (requires Outlook running on this machine)**
 
 1. Start the API in one terminal: `uvicorn app.main:app --reload`
 2. Start the watcher in a second terminal: `python -m app.watcher`
@@ -1037,7 +1037,7 @@ Expected: no import errors (confirms `win32com` is installed and the module is s
 5. Send a second, unrelated email (e.g. subject "Lunch tomorrow?", no docket token/keywords) and confirm it does **not** appear in the portal and the watcher prints nothing for it.
 6. Confirm Outlook itself never gains focus, no windows pop up, and no cursor/keyboard activity occurs — only background COM calls.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add app/watcher.py
@@ -1055,7 +1055,7 @@ git commit -m "feat: add read-only Outlook COM watcher for docket emails"
 - Consumes: nothing new (documents Tasks 1-6's entry points)
 - Produces: nothing new (operational doc for running the demo)
 
-- [ ] **Step 1: Write `README.md`**
+- [x] **Step 1: Write `README.md`**
 
 ```markdown
 # Docket Tracking Prototype
@@ -1111,12 +1111,12 @@ PostgreSQL/Docker/CI, and Excel migration are deferred to Phase 2 — see
 spec section 8.
 ```
 
-- [ ] **Step 2: Run the full automated test suite as a final check**
+- [x] **Step 2: Run the full automated test suite as a final check**
 
 Run: `pytest -v`
 Expected: PASS (all tests from Tasks 1-4: db, classifier, extractor, api)
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add README.md
