@@ -158,3 +158,25 @@ loginForm.addEventListener("submit", (event) => {
   sessionStorage.setItem(LOGIN_STORAGE_KEY, name);
   showApp(name);
 });
+
+// --- Theme toggle (persisted across visits, unlike the login) ---
+const THEME_STORAGE_KEY = "docketPortalTheme";
+const themeToggle = document.getElementById("theme-toggle");
+
+function applyTheme(theme) {
+  if (theme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    themeToggle.textContent = "☀️";
+  } else {
+    document.documentElement.removeAttribute("data-theme");
+    themeToggle.textContent = "🌙";
+  }
+}
+
+applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || "light");
+
+themeToggle.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  localStorage.setItem(THEME_STORAGE_KEY, next);
+  applyTheme(next);
+});

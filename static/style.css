@@ -1,10 +1,29 @@
 :root {
   color-scheme: light;
+  --bg: #fbfcfd;
+  --fg: #1f2933;
   --border: #d7dce1;
   --header-bg: #1f2d3d;
   --header-fg: #ffffff;
   --row-alt: #f6f8fa;
   --accent: #2f6fed;
+  --card-bg: #ffffff;
+  --muted: #6b7785;
+  --th-bg: #eef2f6;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1620;
+  --fg: #e5e9ef;
+  --border: #2b3644;
+  --header-bg: #0b1017;
+  --header-fg: #f3f5f8;
+  --row-alt: #17202b;
+  --accent: #5b8dfd;
+  --card-bg: #151d29;
+  --muted: #93a0b2;
+  --th-bg: #1b2531;
 }
 
 * { box-sizing: border-box; }
@@ -12,8 +31,8 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #1f2933;
-  background: #fbfcfd;
+  color: var(--fg);
+  background: var(--bg);
 }
 
 .topbar {
@@ -43,7 +62,27 @@ body {
   padding: 0.4rem 0.6rem;
   border-radius: 4px;
   border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--fg);
   min-width: 200px;
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: var(--header-fg);
+  border-radius: 6px;
+  width: 2.1rem;
+  height: 2.1rem;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .export-btn {
@@ -81,7 +120,7 @@ th, td {
 th {
   cursor: pointer;
   user-select: none;
-  background: #eef2f6;
+  background: var(--th-bg);
 }
 
 tbody tr:nth-child(even) {
@@ -91,7 +130,7 @@ tbody tr:nth-child(even) {
 #empty-state {
   padding: 1.5rem;
   text-align: center;
-  color: #6b7785;
+  color: var(--muted);
 }
 
 @media (max-width: 640px) {
@@ -215,7 +254,7 @@ tbody tr:nth-child(even) {
 }
 
 .stat-card {
-  background: #fff;
+  background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 0.75rem 1rem;
@@ -227,12 +266,12 @@ tbody tr:nth-child(even) {
 .stat-value {
   font-size: 1.5rem;
   font-weight: 700;
-  color: #1f2933;
+  color: var(--fg);
 }
 
 .stat-label {
   font-size: 0.8rem;
-  color: #6b7785;
+  color: var(--muted);
 }
 
 @media (max-width: 640px) {
@@ -248,7 +287,7 @@ tbody tr:nth-child(even) {
   justify-content: space-between;
   margin-bottom: 0.5rem;
   font-size: 0.85rem;
-  color: #6b7785;
+  color: var(--muted);
 }
 
 .live-indicator {
@@ -257,6 +296,10 @@ tbody tr:nth-child(even) {
   gap: 0.4rem;
   font-weight: 600;
   color: #1f8a4c;
+}
+
+[data-theme="dark"] .live-indicator {
+  color: #4ade80;
 }
 
 .live-dot {
@@ -290,6 +333,14 @@ tbody tr:nth-child(even) {
 .badge-parcel-hdd { background: #fdf0e0; color: #b56a12; }
 .badge-parcel-documents { background: #f0eaff; color: #6a3fd8; }
 .badge-parcel-unknown { background: #eef0f2; color: #6b7785; }
+
+[data-theme="dark"] .badge-direction-sent { background: #113b24; color: #6fe3a0; }
+[data-theme="dark"] .badge-direction-received { background: #12213f; color: #8fb4ff; }
+[data-theme="dark"] .badge-direction-unknown { background: #232b35; color: #93a0b2; }
+
+[data-theme="dark"] .badge-parcel-hdd { background: #3a2508; color: #f0b463; }
+[data-theme="dark"] .badge-parcel-documents { background: #241a3d; color: #b79cff; }
+[data-theme="dark"] .badge-parcel-unknown { background: #232b35; color: #93a0b2; }
 
 /* New-row highlight flash when a docket first appears via live polling */
 @keyframes row-flash {
