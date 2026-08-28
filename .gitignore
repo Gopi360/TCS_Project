@@ -12,3 +12,6 @@ dockets.db-wal
 dockets.db-shm
 
 .playwright-mcp/
+
+# Generated Word document is committed intentionally (for emailing to the manager)
+!docs/*.docx

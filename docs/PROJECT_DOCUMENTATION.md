@@ -7,14 +7,27 @@
 
 ---
 
-## How to read this document
+## Contents
 
-| Section | Who it's for |
+| # | Section |
 |---|---|
-| 1 – 5 | Management. What the problem is, what has been built, what it does. |
-| 6 – 8 | Management + TCS IT. What production looks like and what still has to be built. |
-| **9 – 11** | **TCS IT / Information Security.** The approvals, access and network whitelisting being requested, and the direct answer to "is this a third-party application?" |
-| 12 – 14 | Both. Risks, dependencies, cost and the summary of asks. |
+| 1 | Executive summary |
+| 2 | The problem today |
+| 3 | What the prototype does today |
+| 4 | How it works |
+| 5 | Technology used in the prototype |
+| 6 | Where this could run — hosting approaches proposed |
+| 7 | How the system reads mail — approaches |
+| 8 | Phase 2 — what still has to be built |
+| 9 | What we need from TCS — access, approvals and whitelisting |
+| 10 | Is this a third-party application? |
+| 11 | Security and data handling |
+| 12 | Risks and dependencies |
+| 13 | Cost summary |
+| 14 | Summary of what is being asked |
+
+*Sections 1–8 cover the project and what is proposed. Sections 9–11 are the ones
+addressed to TCS IT / Information Security.*
 
 ---
 
@@ -131,6 +144,7 @@ commercial product, a SaaS subscription, or a vendor tool.
 | Testing | pytest, httpx | 9.1.1, 0.28.1 | MIT, BSD-3-Clause | Free |
 | Front end | Plain HTML, CSS, JavaScript | — | — | Free |
 | Source control | Git / GitHub | — | — | Free |
+| *Development assistant (not part of the delivered system)* | *Claude Code (Anthropic), Max 5x* | — | Commercial subscription | *Paid personally by the developer — see below and Section 13* |
 
 **Notes for IT review:**
 
@@ -143,6 +157,32 @@ commercial product, a SaaS subscription, or a vendor tool.
   approval if TCS requires packages to be sourced internally.
 - **In the current prototype, no data leaves the machine it runs on.** The database
   is a local file and the portal is served on localhost only.
+
+### Development tooling — AI-assisted development
+
+**Disclosed explicitly, because it is a fair question for a security review.**
+
+This project was developed with the assistance of **Claude Code** (Anthropic's
+AI coding assistant), currently on a **Claude Max 5x** subscription **paid for
+personally by the developer**.
+
+The critical distinction for TCS IT:
+
+| Point | What it means |
+|---|---|
+| **Claude Code is a development tool** | It assists in writing, reviewing and testing the source code — in the same category as an IDE, a linter, or GitHub Copilot. It is used on the developer's machine, at development time. |
+| **It is *not* a component of the running system** | The delivered application contains **no AI or LLM of any kind**. It does not call Anthropic, or any AI service, at runtime. Classification and extraction are ordinary deterministic pattern matching. |
+| **No TCS data is involved** | No TCS mail, docket records, credentials or production data have been or will be shared with any AI service. Development and testing to date have used a personal mailbox and synthetic sample emails only. |
+
+All code produced is reviewed by the developer, is covered by the automated test
+suite (Section 3), and is held in version control where every change is
+attributable and auditable.
+
+**Going forward:** Claude Code materially accelerates delivery on this project, and
+**a TCS-provided Claude Code licence (Max 5x tier) is requested for Phase 2** — see
+Section 9.6, item F4. If TCS's policy does not permit AI-assisted development tooling,
+please say so, and development will continue without it; this affects delivery speed
+only, not what can be built or how the finished system works.
 
 ### How mail is read today, and why
 
@@ -414,6 +454,7 @@ browser they already have.
 | F1 | Confirmation of whether Python packages may be installed from **public PyPI**, or must come from an **internal mirror / artifact repository** | A fully pinned dependency list will be supplied either way |
 | F2 | Whether a **security / dependency scan (SCA)** is required before deployment, and which tool | We will run it as part of the pipeline |
 | F3 | Whether **GitHub** is acceptable for source control, or the code must live on a TCS-internal Git server | Currently on GitHub; can be moved |
+| F4 | **A TCS-provided Claude Code licence (Max 5x tier)** for continued development | Currently paid for personally by the developer. It is a development tool only, not part of the delivered system (Section 5). Please also confirm TCS's policy on AI-assisted development tooling |
 
 ### 9.7 Information / data
 
@@ -435,7 +476,8 @@ browser they already have.
 | Is this a product bought from an outside vendor? | **No.** It is written in-house. |
 | Is there a vendor, licence fee or subscription? | **No.** Every component is free and open-source (Section 5). |
 | Is any TCS data sent to an external company or SaaS service? | **No.** Data flows only between TCS's own mail platform and TCS's own hosting environment. Under every approach in Sections 6 and 7, both ends belong to TCS. |
-| Does it use any AI / LLM or external API that data is sent to? | **No.** Classification and extraction use ordinary pattern matching. There is no AI service and no external API call carrying TCS data. |
+| Does the **running system** use any AI / LLM, or call an external API that data is sent to? | **No.** Classification and extraction use ordinary deterministic pattern matching. The application contains no AI, and makes no external call other than to the mailbox itself. |
+| Was **AI used to build it**? | **Yes — disclosed openly.** Claude Code (Anthropic) was used as a development assistant, in the same category as an IDE or a linter. It is not part of the delivered system, and no TCS data was shared with it. Full detail in Section 5. |
 | Are third-party *libraries* used? | **Yes** — standard open-source Python libraries, the same ones used in essentially every modern Python application. They run inside our own environment; they are not external services. |
 | Does it require software installed on SOE desktops? | **No.** Browser access only. |
 | Does it need elevated rights on any user machine? | **No.** |
@@ -477,6 +519,7 @@ approaches (H2 / H3) nothing leaves the TCS network at all.
 | R7 | **The prototype's login is cosmetic** | High **if** the prototype were exposed to users as-is | Explicitly flagged in Sections 3 and 11. Real authentication is Phase 2 item #2 and must land before any real user access |
 | R8 | Existing Excel data volume and quality unknown | Low–Medium | Requested as item G4 |
 | R9 | TCS may require an internal package mirror or Git server | Low | Straightforward to accommodate; asked as F1 / F3 |
+| R10 | TCS policy may not permit AI-assisted development tooling, or may not provide a licence | Low — affects delivery speed only, not what can be built | Disclosed up front (Sections 5, 10) rather than discovered later. Asked as F4. Development continues either way |
 
 ---
 
@@ -486,7 +529,8 @@ approaches (H2 / H3) nothing leaves the TCS network at all.
 |---|---|
 | All software, libraries and frameworks used | **Zero — free and open source** (Section 5) |
 | Mail access (Graph API, EWS or IMAP) | **Zero — included in existing mail licensing.** No additional Microsoft or vendor licence is required under any approach |
-| Development | In-house, no external vendor cost |
+| Development | In-house, no external vendor or contractor cost |
+| Development tooling — Claude Code (Max 5x) | Currently **paid for personally by the developer**, at no cost to TCS. A TCS-provided licence is requested for Phase 2 (item F4). This is a **development tool only** — it is not part of the delivered system and carries no per-user or runtime cost for the finished application |
 | Hosting | The **only** recurring cost, and it depends on the approach chosen: **H1 (cloud)** — a small container service, a small managed PostgreSQL instance and logging; **H2 / H3 (internal server or VM)** — no new spend if existing internal capacity is used. Sizing can be estimated once volumes (R8) and the chosen approach are confirmed |
 
 There is **no software licence cost and no vendor cost** in this project.
@@ -506,7 +550,8 @@ There is **no software licence cost and no vendor cost** in this project.
    for the recommended route, that is the Entra ID app registration with read-only,
    single-mailbox scope (9.1) plus the network / proxy whitelisting (9.3, 9.4).
 4. **Confirm the internal process we should follow** — landing zone, region,
-   security review, package sourcing and Git hosting (9.5, 9.6).
+   security review, package sourcing, Git hosting, and TCS's policy on AI-assisted
+   development tooling (9.5, 9.6).
 5. **Decide whether an interim deployment is wanted** (Approach H3, Section 6) — this
    would put a working system inside TCS quickly, with no code change and no Entra ID
    consent needed, while the longer approvals proceed.
