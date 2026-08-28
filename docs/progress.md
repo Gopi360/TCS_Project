@@ -1,14 +1,23 @@
 # TCS iON Docket Tracking Automation — Progress
 
-> Status (2026-08-25): prototype built, live-verified end-to-end against a
-> real mailbox, and polished for demo — all on branch `feat/docket-prototype`
-> (not yet merged to `main`; user explicitly chose to keep it unmerged for
-> now). 13/13 automated tests passing. **To resume in a fresh session: read
-> this file top to bottom, then `git log --oneline main..feat/docket-prototype`
-> to see the exact commit history it summarizes.** The most likely next
-> ask is either "let's add more portal features" (continue the bounded-path
-> brainstorm — user said they'd flag more ideas as they think of them) or
-> "let's merge this" (use `superpowers:finishing-a-development-branch`).
+> Status (2026-08-28): prototype built, live-verified end-to-end against a
+> real mailbox, polished for demo, **demoed to the manager and approved**.
+> `feat/docket-prototype` is now **merged to `main`** and both branches are
+> pushed to the **public** GitHub repo
+> <https://github.com/Gopi360/TCS_Project.git> (remote `origin`, added
+> 2026-08-28). 13/13 automated tests passing on `main`. **To resume in a
+> fresh session: read this file top to bottom, then `git log --oneline` on
+> `main`.**
+>
+> **Current state: waiting on TCS.** `docs/PROJECT_DOCUMENTATION.md` was
+> written for the manager to forward to the TCS team — it sets out what was
+> built, the tools/licences used, the hosting and mail-access approaches
+> being proposed, the Phase 2 backlog, and the access/whitelisting requests.
+> The two decisions everything else depends on (§9.0 of that doc) are
+> **which mail platform hosts the docket mailbox** and **where the system
+> should be hosted** — neither is confirmed by TCS yet. The next ask is most
+> likely either a change to that document, or the start of Phase 2 once TCS
+> answers.
 
 ## Context
 
@@ -117,6 +126,40 @@ run; `python -m app.watcher`, or `-u`-prefixed if launched non-interactively), w
 expect at each step (including the cosmetic login), and pointers to the
 troubleshooting doc.
 
+### 5. Project documentation for the manager / TCS review (2026-08-28)
+
+Manager approved the demo and asked for a written document he can forward to the TCS
+team, so they can assess what has to be whitelisted, whether anything is a third-party
+application, and what access is needed. Written as
+[`docs/PROJECT_DOCUMENTATION.md`](PROJECT_DOCUMENTATION.md) — 14 sections, structured
+so management reads 1-8 and TCS IT/InfoSec reads 9-11.
+
+Key points that shaped it:
+
+- **Hosting and mail platform are NOT confirmed by TCS.** The doc deliberately
+  presents *approaches with pros/cons*, not decisions: three hosting approaches
+  (H1 cloud / H2 internal Linux server / H3 internal Windows VM with Outlook) and
+  four mail-access approaches (M1 Graph API / M2 EWS / M3 IMAP / M4 the current
+  Outlook COM), with a compatibility matrix. §9.0 asks TCS for the two decisions
+  everything else depends on.
+- **The COM/MAPI approach only survives under H3.** Cloud or Linux hosting has no
+  Outlook desktop, so the mail layer must change — this is the single biggest
+  technical point in the doc. H3 is offered as an interim "running in days, zero code
+  change" option while longer approvals proceed.
+- **The cosmetic login is disclosed explicitly** (§3, §11, risk R7) as not a security
+  control, and as a prerequisite before any real user access. Deliberate — hiding it
+  would cost credibility if TCS IT found it in review.
+- §10 answers "is this a third-party application?" as a flat table (no vendor, no
+  subscription, no SaaS, no AI/LLM service, no SOE install, no admin rights,
+  read-only on one mailbox, cannot send or delete).
+- §5 tool/licence table uses versions read from the actual installed environment.
+- The requested Entra ID scope is deliberately *self-restricting*: `Mail.Read`
+  (Application) **plus an `ApplicationAccessPolicy` limiting it to one mailbox** —
+  asking for the restriction ourselves reads far better in a security review than
+  requesting tenant-wide mail read.
+
+User will convert this to a Word/Doc file themselves for emailing.
+
 ## Design summary (see spec for full detail)
 
 Full original design lives in
@@ -160,9 +203,9 @@ is quick orientation only, not authoritative for those two points.
 1. If the user has more portal-polish ideas, continue that bounded-path brainstorm —
    no need to re-run the full architectural process unless a future idea turns out to
    need real backend/data-model changes (e.g. real auth, add/edit/delete).
-2. Whenever the user is ready: merge `feat/docket-prototype` to `main` via
-   `superpowers:finishing-a-development-branch` (no GitHub remote configured, so this
-   is a local merge decision, not a PR).
+2. ~~Merge `feat/docket-prototype` to `main`.~~ **Done 2026-08-28** — merged and
+   pushed to the public GitHub remote `origin`
+   (<https://github.com/Gopi360/TCS_Project.git>).
 3. Get real TCS mailbox access and re-verify against actual client emails — the
    extraction template (spec §5) is a best guess and is expected to need rework once
    real samples are seen.
