@@ -144,6 +144,7 @@ commercial product, a SaaS subscription, or a vendor tool.
 | Testing | pytest, httpx | 9.1.1, 0.28.1 | MIT, BSD-3-Clause | Free |
 | Front end | Plain HTML, CSS, JavaScript | — | — | Free |
 | Source control | Git / GitHub | — | — | Free |
+| *Code editor / IDE (not part of the delivered system)* | *Antigravity (Google) — agentic IDE* | — | Vendor tool | *No cost to TCS — see below and Section 13* |
 | *Development assistant (not part of the delivered system)* | *Claude Code (Anthropic), Max 5x* | — | Commercial subscription | *Paid personally by the developer — see below and Section 13* |
 
 **Notes for IT review:**
@@ -162,27 +163,33 @@ commercial product, a SaaS subscription, or a vendor tool.
 
 **Disclosed explicitly, because it is a fair question for a security review.**
 
-This project was developed with the assistance of **Claude Code** (Anthropic's
-AI coding assistant), currently on a **Claude Max 5x** subscription **paid for
-personally by the developer**.
+This project was developed using two AI-assisted development tools, both on the
+developer's own machine and at **no cost to TCS** to date:
+
+| Tool | What it is | How it was used |
+|---|---|---|
+| **Antigravity** (Google) | An agentic IDE — a code editor with AI assistance built in | The code editor this project was written in |
+| **Claude Code** (Anthropic) | An AI coding assistant, currently on a **Claude Max 5x** subscription **paid for personally by the developer** | Writing, reviewing and testing the source code, and producing this documentation |
 
 The critical distinction for TCS IT:
 
 | Point | What it means |
 |---|---|
-| **Claude Code is a development tool** | It assists in writing, reviewing and testing the source code — in the same category as an IDE, a linter, or GitHub Copilot. It is used on the developer's machine, at development time. |
-| **It is *not* a component of the running system** | The delivered application contains **no AI or LLM of any kind**. It does not call Anthropic, or any AI service, at runtime. Classification and extraction are ordinary deterministic pattern matching. |
+| **These are development tools** | They assist in writing, reviewing and testing the source code — the same category as any IDE, a linter, or GitHub Copilot. They run on the developer's machine, at development time only. |
+| **Neither is a component of the running system** | The delivered application contains **no AI or LLM of any kind**. It does not call Anthropic, Google, or any AI service at runtime. Classification and extraction are ordinary deterministic pattern matching. |
 | **No TCS data is involved** | No TCS mail, docket records, credentials or production data have been or will be shared with any AI service. Development and testing to date have used a personal mailbox and synthetic sample emails only. |
 
 All code produced is reviewed by the developer, is covered by the automated test
-suite (Section 3), and is held in version control where every change is
-attributable and auditable.
+suite (Section 3), and is held in version control where every change is attributable
+and auditable.
 
-**Going forward:** Claude Code materially accelerates delivery on this project, and
+**Going forward:** these tools materially accelerate delivery on this project, and
 **a TCS-provided Claude Code licence (Max 5x tier) is requested for Phase 2** — see
-Section 9.6, item F4. If TCS's policy does not permit AI-assisted development tooling,
-please say so, and development will continue without it; this affects delivery speed
-only, not what can be built or how the finished system works.
+Section 9.6, item F4. We also ask TCS to **confirm its policy on AI-assisted
+development tooling generally**, including which tools are approved for use on TCS
+code. If the policy does not permit them, please say so and development will continue
+without them; this affects delivery speed only, not what can be built or how the
+finished system works.
 
 ### How mail is read today, and why
 
@@ -454,7 +461,8 @@ browser they already have.
 | F1 | Confirmation of whether Python packages may be installed from **public PyPI**, or must come from an **internal mirror / artifact repository** | A fully pinned dependency list will be supplied either way |
 | F2 | Whether a **security / dependency scan (SCA)** is required before deployment, and which tool | We will run it as part of the pipeline |
 | F3 | Whether **GitHub** is acceptable for source control, or the code must live on a TCS-internal Git server | Currently on GitHub; can be moved |
-| F4 | **A TCS-provided Claude Code licence (Max 5x tier)** for continued development | Currently paid for personally by the developer. It is a development tool only, not part of the delivered system (Section 5). Please also confirm TCS's policy on AI-assisted development tooling |
+| F4 | **A TCS-provided Claude Code licence (Max 5x tier)** for continued development | Currently paid for personally by the developer. A development tool only, not part of the delivered system (Section 5) |
+| F5 | **Confirmation of TCS's policy on AI-assisted development tooling**, and which tools are approved for use on TCS code | The Antigravity IDE (Google) and Claude Code (Anthropic) are in use today. If either is not permitted, development continues without it — delivery speed is affected, nothing else |
 
 ### 9.7 Information / data
 
@@ -477,7 +485,7 @@ browser they already have.
 | Is there a vendor, licence fee or subscription? | **No.** Every component is free and open-source (Section 5). |
 | Is any TCS data sent to an external company or SaaS service? | **No.** Data flows only between TCS's own mail platform and TCS's own hosting environment. Under every approach in Sections 6 and 7, both ends belong to TCS. |
 | Does the **running system** use any AI / LLM, or call an external API that data is sent to? | **No.** Classification and extraction use ordinary deterministic pattern matching. The application contains no AI, and makes no external call other than to the mailbox itself. |
-| Was **AI used to build it**? | **Yes — disclosed openly.** Claude Code (Anthropic) was used as a development assistant, in the same category as an IDE or a linter. It is not part of the delivered system, and no TCS data was shared with it. Full detail in Section 5. |
+| Was **AI used to build it**? | **Yes — disclosed openly.** Two AI-assisted development tools were used: the **Antigravity** IDE (Google) and **Claude Code** (Anthropic). Both are development tools, in the same category as any IDE or linter. Neither is part of the delivered system, and no TCS data was shared with either. Full detail in Section 5. |
 | Are third-party *libraries* used? | **Yes** — standard open-source Python libraries, the same ones used in essentially every modern Python application. They run inside our own environment; they are not external services. |
 | Does it require software installed on SOE desktops? | **No.** Browser access only. |
 | Does it need elevated rights on any user machine? | **No.** |
@@ -519,7 +527,7 @@ approaches (H2 / H3) nothing leaves the TCS network at all.
 | R7 | **The prototype's login is cosmetic** | High **if** the prototype were exposed to users as-is | Explicitly flagged in Sections 3 and 11. Real authentication is Phase 2 item #2 and must land before any real user access |
 | R8 | Existing Excel data volume and quality unknown | Low–Medium | Requested as item G4 |
 | R9 | TCS may require an internal package mirror or Git server | Low | Straightforward to accommodate; asked as F1 / F3 |
-| R10 | TCS policy may not permit AI-assisted development tooling, or may not provide a licence | Low — affects delivery speed only, not what can be built | Disclosed up front (Sections 5, 10) rather than discovered later. Asked as F4. Development continues either way |
+| R10 | TCS policy may not permit the AI-assisted development tooling in use (Antigravity IDE, Claude Code), or may not provide a licence | Low — affects delivery speed only, not what can be built | Disclosed up front (Sections 5, 10) rather than discovered later. Asked as F4 / F5. Development continues either way |
 
 ---
 
@@ -530,7 +538,7 @@ approaches (H2 / H3) nothing leaves the TCS network at all.
 | All software, libraries and frameworks used | **Zero — free and open source** (Section 5) |
 | Mail access (Graph API, EWS or IMAP) | **Zero — included in existing mail licensing.** No additional Microsoft or vendor licence is required under any approach |
 | Development | In-house, no external vendor or contractor cost |
-| Development tooling — Claude Code (Max 5x) | Currently **paid for personally by the developer**, at no cost to TCS. A TCS-provided licence is requested for Phase 2 (item F4). This is a **development tool only** — it is not part of the delivered system and carries no per-user or runtime cost for the finished application |
+| Development tooling — Antigravity IDE and Claude Code (Max 5x) | **Zero cost to TCS to date** — Claude Code is paid for personally by the developer. A TCS-provided Claude Code licence is requested for Phase 2 (item F4). These are **development tools only** — not part of the delivered system, and they carry no per-user or runtime cost for the finished application |
 | Hosting | The **only** recurring cost, and it depends on the approach chosen: **H1 (cloud)** — a small container service, a small managed PostgreSQL instance and logging; **H2 / H3 (internal server or VM)** — no new spend if existing internal capacity is used. Sizing can be estimated once volumes (R8) and the chosen approach are confirmed |
 
 There is **no software licence cost and no vendor cost** in this project.
