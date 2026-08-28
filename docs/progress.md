@@ -1,9 +1,14 @@
 # TCS iON Docket Tracking Automation — Progress
 
-> Status: design spec written and committed, awaiting user review. Resume by asking
-> the user if they've reviewed `docs/superpowers/specs/2026-08-24-docket-prototype-design.md`
-> and want any changes — if approved, invoke the writing-plans skill to turn it into
-> an implementation plan (per the brainstorming skill's architectural path).
+> Status (2026-08-25): prototype built, live-verified end-to-end against a
+> real mailbox, and polished for demo — all on branch `feat/docket-prototype`
+> (not yet merged to `main`; user explicitly chose to keep it unmerged for
+> now). 13/13 automated tests passing. **To resume in a fresh session: read
+> this file top to bottom, then `git log --oneline main..feat/docket-prototype`
+> to see the exact commit history it summarizes.** The most likely next
+> ask is either "let's add more portal features" (continue the bounded-path
+> brainstorm — user said they'd flag more ideas as they think of them) or
+> "let's merge this" (use `superpowers:finishing-a-development-branch`).
 
 ## Context
 
@@ -20,21 +25,105 @@ has already decomposed the bigger project and this is the first piece being tack
 **Immediate near-term goal:** a **prototype** to show the manager — extract docket info
 from a live email and show it stored/visible in a simple portal. Purpose is to prove
 feasibility in-house (so the manager doesn't need to rely on an outside vendor/team),
-not to be production-ready yet.
+not to be production-ready yet. **The user does not have TCS mailbox access yet**, so
+the live testing and the actual demo (for now) both use the user's personal Gmail
+(`gopesupriyo2002@gmail.com`) as a stand-in.
 
 ## Where things stand
 
-The brainstorming process (architectural path) is complete for the prototype:
-questions asked, design presented section-by-section and approved, spec written and
-committed. **Next step once the user reviews the spec:** invoke the `writing-plans`
-skill to produce an implementation plan, then build.
+### 1. Core prototype (7-task plan, complete)
 
-Full design lives in
-`docs/superpowers/specs/2026-08-24-docket-prototype-design.md` — read that file for
-the authoritative design (architecture, data model, email format, testing plan, and
-Phase 2 backlog). Summary below for quick orientation only.
+Everything in `docs/superpowers/plans/2026-08-25-docket-prototype-plan.md` is built,
+task-reviewed, and passed a final whole-branch review (one fix wave for 3 Important +
+5 Minor cross-task findings — a wrong UTC offset on stored timestamps, a startup
+watermark issue, and a classifier/extractor scan-scope mismatch — then a clean scoped
+re-review). That plan's own SDD ledger/workspace was deleted after passing final
+review per the subagent-driven-development skill's finish step — the record now lives
+in git history (commits `3d18d02` through `fbabfc1`, then `10654eb` for the
+plan-checkbox/progress cleanup).
+
+### 2. Live end-to-end verification (same day, post-plan)
+
+The prototype was actually run against the user's real Gmail inbox through Classic
+Outlook — not just unit-tested. This surfaced and fixed real problems the formal
+review process couldn't have caught (no live mailbox was available during the SDD
+build). All fully documented in
+[`docs/outlook-account-setup-troubleshooting.md`](outlook-account-setup-troubleshooting.md)
+— read that file for full detail, summarized here:
+
+1. **New Outlook vs. Classic Outlook.** The user's daily-driver Gmail was signed into
+   "New Outlook," a separate app from "Classic Outlook" (the MAPI-registered one this
+   project's COM automation requires). Classic Outlook had zero profiles configured,
+   which is why the watcher's first live run triggered an unexpected account-setup
+   wizard that failed with an Exchange-specific error. Fixed by manually setting up
+   Gmail as an IMAP account in Classic Outlook (with a Google App Password, since
+   Gmail blocks plain passwords for desktop clients) — a one-time machine setup, no
+   code change.
+2. **O(n) startup scan.** The plan's fix-wave code (commit `5df81ce`) seeded
+   `seen_ids` by walking every existing inbox item once via COM — fine for a test
+   inbox, but took minutes against the user's real, years-old mailbox (thousands of
+   emails). Fixed in commit `b9213aa`: track a single received-time watermark instead
+   of every EntryID, so startup is O(1) and each poll only walks mail newer than the
+   watermark — same backlog-avoidance guarantee (immune to the seed email being
+   deleted later), no full-inbox scan.
+3. **Python output buffering.** Running the watcher through an automated/background
+   process (not a real interactive terminal) can silently buffer `print()` output,
+   making a fast, working process look hung. Fixed by documenting `python -u -m
+   app.watcher` for that case (no code change needed; typing the command directly
+   into a real terminal doesn't have this problem).
+4. **Outlook's independent sync schedule.** The watcher only reads what Outlook has
+   already synced locally — it doesn't force Gmail to sync. A sent test email can sit
+   unsynced for a few minutes; pressing F9 (Send/Receive All Folders) in Outlook
+   forces it. Documented, not a code issue.
+
+After all four fixes, a real test email was sent, arrived in the portal within the
+poll interval, and every extracted field (docket number, client, direction, parcel
+type, date, exam name, timestamp) was verified correct via the API.
+
+### 3. Demo polish (portal features, bounded-path addition)
+
+The user asked to brainstorm portal features to make the demo look more attractive,
+starting from "a login section." Brainstormed via `superpowers:brainstorming`,
+classified as **bounded** work (frontend-only, no backend/data-model changes, well
+inside existing files) once the user confirmed the login only needs to *look* real,
+not actually secure anything (same-day time pressure ruled out real auth). Presented
+as a short in-chat design, approved, then built directly (no separate spec doc, per
+the bounded path). Committed as `1b042fc`, all six live-verified in a browser via
+Playwright (including catching and fixing a real CSS bug: `.login-overlay`'s
+unconditional `display: flex` was overriding the browser's default `[hidden]`
+handling, so the login screen never actually disappeared after signing in):
+
+- **Cosmetic login screen** — any name/password works; clearly commented in the code
+  as non-functional security. The API itself is still fully open underneath.
+- **"Logged in as `<name>` · Admin" badge** in the top bar, using whatever name was
+  typed at login.
+- **DocketTrack branding** — a small CSS-drawn logo mark + product name, replacing
+  the plain "Docket Tracking" header.
+- **Summary stat cards** — Total Dockets / Sent Today / Received Today / HDD vs.
+  Documents, computed client-side from data already being fetched.
+- **Colored status badges** for Direction and Parcel Type instead of plain text.
+- **Live indicator + highlight animation** — a pulsing "Live" dot, a "Last updated
+  Xs ago" label, and a brief flash animation on any row that's new since the last
+  poll.
+
+User said they'd flag any further feature ideas as they come up — this is an open
+thread, not a closed backlog.
+
+### 4. README
+
+`README.md` at the repo root now has precise run instructions: exactly 2 terminals,
+exact commands for each (`uvicorn app.main:app` without `--reload` for a stable demo
+run; `python -m app.watcher`, or `-u`-prefixed if launched non-interactively), what to
+expect at each step (including the cosmetic login), and pointers to the
+troubleshooting doc.
 
 ## Design summary (see spec for full detail)
+
+Full original design lives in
+`docs/superpowers/specs/2026-08-24-docket-prototype-design.md` — it now carries a
+"Post-build update" note at the top flagging the two places reality has since moved
+past it (the cosmetic login/portal-polish addition, and the watermark rewrite). Below
+is quick orientation only, not authoritative for those two points.
 
 - **Stack:** Python + FastAPI + SQLite (prototype). Plain responsive HTML/CSS/JS
   frontend (no framework — Angular/React reconsidered for Phase 2 once there's
@@ -45,18 +134,15 @@ Phase 2 backlog). Summary below for quick orientation only.
   live-refreshes via browser polling.
 - **Fields extracted:** docket number, client name, direction (sent/received), parcel
   type (HDD/documents), date, exam name.
-- **Portal features (prototype):** responsive read-only table (mobile/tablet/desktop),
-  CSV/Excel export button. No auth/login/roles/edit/delete in the prototype.
 - **Test email format:** a drafted template (see spec §5) since no real sample emails
   exist yet — manager was asked to forward real ones; extraction logic is expected to
-  be reworked once real samples arrive (before or after the demo).
-- **Explicitly deferred to Phase 2** (recorded in spec §8, not being built now):
-  PostgreSQL + Docker + CI/CD, role-based login (viewer/admin), add/edit/delete on
-  records, docket lifecycle/status states, admin audit log (admin vs. system changes),
-  admin "who's online" presence indicator, Excel migration/sync, volume/scale
-  planning, revisiting frontend framework choice, and migrating email fetching to
-  Microsoft Graph API if TCS's real mailbox turns out to be Microsoft 365/Exchange
-  Online.
+  be reworked once real samples arrive.
+- **Explicitly deferred to Phase 2** (recorded in spec §8, not being built now): real
+  auth/role-based login (the current login is cosmetic only), add/edit/delete on
+  records, docket lifecycle/status states, admin audit log, admin presence indicator,
+  PostgreSQL + Docker + CI/CD, Excel migration/sync, volume/scale planning, revisiting
+  frontend framework choice, and migrating email fetching to Microsoft Graph API if
+  TCS's real mailbox turns out to be Microsoft 365/Exchange Online.
 
 ## Key constraints to keep honoring
 
@@ -66,11 +152,18 @@ Phase 2 backlog). Summary below for quick orientation only.
 - Prototype prioritizes being fast, visible, and convincing for the manager demo over
   being exhaustive or production-hardened — this is partly an in-house-capability pitch,
   not just a technical build.
+- The login screen is cosmetic, not a security boundary — never let future work treat
+  it as one without an explicit decision to build real auth (Phase 2).
 
 ## Next steps
 
-1. Wait for user to review the committed spec (they said they'll check in the morning).
-2. If changes requested: update the spec file, re-run the quick self-review, re-confirm.
-3. If approved as-is: invoke `writing-plans` skill to create the implementation plan
-   (no further brainstorming needed — spec is final per architectural-path process).
-4. Then implement following the plan (TDD per project conventions where applicable).
+1. If the user has more portal-polish ideas, continue that bounded-path brainstorm —
+   no need to re-run the full architectural process unless a future idea turns out to
+   need real backend/data-model changes (e.g. real auth, add/edit/delete).
+2. Whenever the user is ready: merge `feat/docket-prototype` to `main` via
+   `superpowers:finishing-a-development-branch` (no GitHub remote configured, so this
+   is a local merge decision, not a PR).
+3. Get real TCS mailbox access and re-verify against actual client emails — the
+   extraction template (spec §5) is a best guess and is expected to need rework once
+   real samples are seen.
+4. Revisit the Phase 2 backlog (spec §8) once the manager has reacted to the demo.

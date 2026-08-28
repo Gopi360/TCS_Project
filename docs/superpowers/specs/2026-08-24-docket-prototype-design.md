@@ -1,6 +1,22 @@
 # Docket Tracking Prototype — Design Spec
 
 > Status: approved by user, ready for implementation planning.
+>
+> **Post-build update (2026-08-25):** this spec is the original design and is
+> largely still accurate, but two things below are now superseded — see
+> `docs/progress.md` for the current, authoritative state:
+> - §2/§6 say "no auth/login for the prototype." That's still true for
+>   *real* auth, but a **cosmetic-only** login screen was added afterward
+>   (any name/password works, the API itself is still unprotected) as a
+>   same-day demo-polish addition, along with branding, summary stat cards,
+>   colored status badges, and a live-update indicator. Bounded change, no
+>   spec revision was written for it — see git log on `feat/docket-prototype`
+>   from commit `1b042fc` onward.
+> - §3's watcher design (seed `seen_ids` with the newest EntryID) was
+>   revised during live testing against a real, years-old mailbox — the
+>   original approach worked but was replaced with a received-time
+>   watermark for the same correctness guarantee without an O(n) startup
+>   scan. See `docs/outlook-account-setup-troubleshooting.md`.
 
 ## 1. Context
 
