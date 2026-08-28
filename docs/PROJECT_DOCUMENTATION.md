@@ -155,67 +155,140 @@ programming interface (COM/MAPI)**. Two points are worth stating explicitly:
 - It uses **no separate credentials.** It reads whatever mailbox Outlook is already
   signed in to, under the logged-in user's own permissions.
 
-**This approach works for the prototype but does not survive the move to cloud
-hosting — see Section 7.**
+**This approach works for the prototype, and would continue to work unchanged if the
+system is hosted on a Windows machine inside TCS. If it is hosted on a cloud or Linux
+server instead, the mail connection has to change — see Sections 6 and 7.**
 
 ---
 
-## 6. Where this needs to run in production
+## 6. Where this could run — hosting approaches proposed
 
-Confirmed requirements:
+**Nothing in this section is decided.** The TCS environment and its approval process
+are not yet known to us, so what follows is **what is being proposed**, with the
+trade-offs of each route, for the TCS team to choose from. Two questions need
+answering before Phase 2 can start:
 
-- The **portal is opened from TCS SOE Windows desktops**, in a browser.
-- The **system itself is hosted in the cloud** — most likely **AWS**, in line with
-  other TCS iON tooling (GCP or Azure are equally viable).
+> **Q1 — Which mail platform hosts the mailbox this will watch?**
+> Microsoft 365 / Exchange Online, on-premises Exchange, or something else.
+> *This decides how the system reads mail (Section 7).*
+>
+> **Q2 — Where should the system itself be hosted?**
+> A cloud account (AWS, Azure or GCP), or a server / VM inside the TCS network.
+> *This decides the deployment approach (below).*
 
-That combination has one important consequence, covered next.
+**One thing is fixed regardless of the answers:** the **portal is opened from TCS SOE
+Windows desktops, in a browser**, and **no software is installed on any desktop**
+under any of these approaches.
+
+### Approach H1 — Cloud hosting (AWS, Azure or GCP)
+
+| Pros | Cons |
+|---|---|
+| Always-on; no dependency on anyone's desktop being logged in | Requires a cloud account, VPC and whatever landing-zone / approval process TCS mandates |
+| Scales and is backed up by the platform | Exam-related data resides in a cloud region — needs a **data-residency decision** (Section 9.5, E2) |
+| Standard managed database, secrets and logging come built in | Likely the longest approval path |
+| Reachable from SOE desktops over the internal network / VPN | Cannot use the current Outlook-based mail reader — see Section 7 |
+| Matches other TCS iON tooling if AWS is already in use | |
+
+*If this route is chosen, **AWS** would be the natural pick if TCS iON already uses it
+elsewhere; Azure has the advantage of sitting in the same tenant as Microsoft 365.*
+
+### Approach H2 — A server or VM inside the TCS network (Linux)
+
+| Pros | Cons |
+|---|---|
+| All data stays inside TCS infrastructure — no residency question at all | Needs an internally provisioned, maintained, always-on server |
+| Usually a shorter security-approval path than public cloud | Backups, patching and monitoring become TCS's responsibility rather than a managed service's |
+| Reachable directly from SOE desktops | Also cannot use the current Outlook-based mail reader — see Section 7 |
+
+### Approach H3 — An always-on Windows VM inside TCS, with Outlook installed
+
+| Pros | Cons |
+|---|---|
+| **Zero code change — today's prototype runs exactly as it is** | Needs a Windows VM that is always powered on **and logged in** |
+| No Entra ID app registration or admin consent needed at all | Requires an Outlook desktop install and a configured mail profile |
+| Everything stays inside the TCS network | Fragile — a Windows update, reboot or session logout stops collection silently |
+| **Fastest possible route** — could be running within days | Not a durable long-term production design |
+
+### Recommendation
+
+**H1 or H2 for the long term** — whichever fits TCS's security posture better. Both
+are proper always-on server deployments, and the application code is identical for
+either; only the mail-access approach changes (Section 7).
+
+**H3 as an optional interim step.** If the approvals for H1/H2 will take time, H3 can
+run the system inside TCS almost immediately, using today's code unchanged, while the
+longer approvals proceed in parallel. It is offered as a way to deliver value early,
+not as the end state.
 
 ---
 
-## 7. The one architectural change production requires
+## 7. How the system reads mail — approaches
 
-**The prototype reads mail through the Outlook desktop app. A cloud server has no
-Outlook desktop app installed.** So the mailbox connection has to change. Since TCS
-uses **Microsoft 365**, the correct replacement is the **Microsoft Graph API** —
-Microsoft's own official, supported API for accessing Microsoft 365 mailboxes.
+The prototype reads mail through the **Outlook desktop application**. That works only
+on a Windows machine with Outlook installed and signed in — so **it survives only
+under Approach H3.** Under H1 or H2 (a cloud or Linux server, with no Outlook
+desktop), the mail connection must change.
 
-Only the mail-fetching component changes. Classification, extraction, storage and the
-portal are unaffected.
+**Only the mail-reading component changes.** Classification, extraction, storage and
+the portal are identical under every approach below. This is why the system was built
+in separate parts.
 
-### Options considered
-
-**Option A — Microsoft Graph API (recommended)**
+### Approach M1 — Microsoft Graph API *(if the mailbox is on Microsoft 365)*
 
 | Pros | Cons |
 |---|---|
 | Microsoft's own first-party, supported API — not a third-party tool | Requires an Entra ID (Azure AD) app registration and **tenant admin consent** |
-| Works from any cloud host; no Windows machine or Outlook install needed | Needs a one-time approval step from TCS IT (Section 9) |
+| Works from any host — cloud or internal Linux server | Needs a one-time approval step from TCS IT (Section 9.1) |
 | Near-real-time push notifications instead of polling | |
-| Access can be **restricted to a single specific mailbox** | |
-| Credentials held in the cloud secret manager; no user password ever used | |
-| No "a program is trying to access your mailbox" prompts | |
+| Access can be **restricted to one single named mailbox** | |
+| Credentials held in a secret manager; no user password ever used | |
+| No "a program is trying to access your mailbox" desktop prompts | |
 
-**Option B — IMAP against Microsoft 365**
+### Approach M2 — Exchange Web Services (EWS) *(if the mailbox is on-premises Exchange)*
 
 | Pros | Cons |
 |---|---|
-| Simpler to implement | Microsoft is progressively restricting and disabling basic IMAP access |
-| Also works from a Linux / cloud host | Still requires OAuth and an app registration — so it removes almost none of the approval effort |
+| Works with on-premises Exchange, where Graph does not apply | Microsoft considers EWS legacy and is steering new work to Graph |
+| Everything stays inside the TCS network | Still needs a service account and an access grant from the Exchange administrators |
+| Works from a Linux / internal server | |
+
+### Approach M3 — IMAP
+
+| Pros | Cons |
+|---|---|
+| Simplest to implement; works with almost any mail platform | On Microsoft 365, Microsoft is progressively restricting and disabling basic IMAP access |
+| Works from any host | On Microsoft 365 it still needs OAuth and an app registration — removing almost none of the approval effort |
 | | No push notifications; polling only |
 
-**Option C — Keep Outlook COM/MAPI on a dedicated always-on Windows VM inside TCS**
+### Approach M4 — Outlook COM/MAPI *(what the prototype uses today)*
 
 | Pros | Cons |
 |---|---|
-| **Zero code change — today's prototype runs as-is** | Needs a Windows VM that is always powered on and logged in |
-| No Entra ID app registration or admin consent needed | Requires an Outlook desktop install and a configured mail profile |
-| Everything stays inside the TCS network | Fragile — a Windows update, reboot or session logout stops collection silently |
-| Fastest possible route if cloud approval takes time | Contradicts the agreed cloud-hosting direction |
+| **Already built, tested and working** | Only possible on a Windows machine with Outlook desktop installed and logged in |
+| No app registration, no admin consent, no service account | Rules out cloud and Linux hosting entirely |
+| Uses the signed-in user's own mailbox permissions — no separate credentials | Silently stops if the session logs out or Windows reboots |
 
-**Recommendation: Option A (Microsoft Graph API).** It is the only one of the three
-that is both cloud-native and durable. Option C is offered as an **interim fallback**
-if the Entra ID approval in Section 9 is likely to take significant time — it would
-let the system run inside TCS immediately while the cloud approvals proceed.
+### Which approach works with which hosting
+
+| | H1 Cloud | H2 Internal Linux server | H3 Internal Windows VM |
+|---|---|---|---|
+| **M1 Graph API** (Microsoft 365) | Yes — recommended | Yes — recommended | Yes |
+| **M2 EWS** (on-prem Exchange) | Possible | Yes | Yes |
+| **M3 IMAP** | Yes | Yes | Yes |
+| **M4 Outlook COM** (today's code) | **No** | **No** | Yes — no code change |
+
+### Recommendation
+
+**If the mailbox is on Microsoft 365 — Approach M1 (Graph API), on H1 or H2.** It is
+Microsoft's own supported route, it is the only one that allows access to be locked
+to a single named mailbox, and it works from any host. This is the combination
+Section 9.1 requests access for.
+
+**If the mailbox is on-premises Exchange — Approach M2 (EWS), on H2.**
+
+**Please confirm Q1 and Q2 in Section 6**, and the access request in Section 9.1 can
+be narrowed to exactly what that combination needs.
 
 ---
 
@@ -228,7 +301,7 @@ not built yet**, pending this approval.
 
 | # | Item | Why it matters |
 |---|---|---|
-| 1 | **Migrate mail fetching to Microsoft Graph API** | Prerequisite for cloud hosting (Section 7) |
+| 1 | **Change the mail-fetching layer to match the chosen platform** (Microsoft Graph API, EWS or IMAP) | Required for cloud or Linux hosting. **Not needed at all** if a Windows VM with Outlook is chosen (Approach H3). See Sections 6 and 7 |
 | 2 | **Real authentication with TCS SSO** | Today's login is cosmetic. Staff should sign in with existing TCS credentials via Entra ID — no new passwords to manage |
 | 3 | **Role-based access (viewer vs. admin)** | Most staff view; only admins edit |
 | 4 | **Rework extraction for the real email format** | The current format is a best-guess template — **real sample emails are needed** (Section 9.7) |
@@ -263,7 +336,24 @@ not built yet**, pending this approval.
 
 **This is the section the TCS team is being asked to review.**
 
+Because the hosting environment and mail platform are not yet confirmed, **not every
+subsection below will apply.** Section 9.0 is the decision that determines which do.
+
+### 9.0 Decisions needed first
+
+| # | Decision | Determines |
+|---|---|---|
+| H1 | **Which mail platform hosts the docket mailbox?** Microsoft 365 / Exchange Online, on-premises Exchange, or something else | Whether 9.1 (Graph API) applies, or an EWS / IMAP equivalent instead — Section 7 |
+| H2 | **Where should the system be hosted?** Cloud (AWS / Azure / GCP), an internal Linux server, or an internal Windows VM | Whether 9.5 applies at all — Section 6 |
+| H3 | **Is an interim deployment acceptable?** i.e. running on an internal Windows VM (Approach H3) while longer approvals proceed | Whether delivery can begin immediately or waits on full approval |
+
+Sections 9.1 and 9.5 below are written for the **recommended** combination —
+Microsoft Graph API on a cloud or internal server. If TCS chooses differently, the
+equivalent requests are smaller, and in the case of an internal Windows VM,
+**9.1 and 9.5 are not needed at all.**
+
 ### 9.1 Microsoft 365 / Entra ID (Azure AD) — required for mail access
+*(applies if the mailbox is on Microsoft 365 — Approach M1)*
 
 | # | Request | Detail |
 |---|---|---|
@@ -281,14 +371,16 @@ not built yet**, pending this approval.
 | B2 | An **AD security group** for portal admins vs. viewers | Drives role-based access |
 
 ### 9.3 Network / firewall — outbound from the hosting environment
+*(destinations shown for the Microsoft 365 / Graph API route; an on-premises Exchange route would instead need access to the internal Exchange server only)*
 
 | # | Destination | Port | Purpose |
 |---|---|---|---|
 | C1 | `login.microsoftonline.com` | 443 (HTTPS) | Microsoft authentication |
 | C2 | `graph.microsoft.com` | 443 (HTTPS) | Reading the mailbox |
 
-No inbound connection to Microsoft 365 is required. No other outbound internet access
-is needed by the running application.
+No inbound connection to the mail platform is required. **No other outbound internet
+access is needed by the running application** — it does not call out to any other
+service.
 
 ### 9.4 SOE desktop / proxy — required for users to open the portal
 
@@ -302,7 +394,8 @@ is needed by the running application.
 extension, no local agent, no administrator rights. Users only open a URL in the
 browser they already have.
 
-### 9.5 Cloud hosting (AWS assumed; GCP / Azure equivalents available)
+### 9.5 Cloud hosting
+*(applies only if cloud hosting — Approach H1 — is chosen. AWS naming shown; GCP and Azure equivalents apply)*
 
 | # | Request | Detail |
 |---|---|---|
@@ -341,16 +434,17 @@ browser they already have.
 |---|---|
 | Is this a product bought from an outside vendor? | **No.** It is written in-house. |
 | Is there a vendor, licence fee or subscription? | **No.** Every component is free and open-source (Section 5). |
-| Is any TCS data sent to an external company or SaaS service? | **No.** Data flows only between TCS's own Microsoft 365 tenant and TCS's own cloud account. |
+| Is any TCS data sent to an external company or SaaS service? | **No.** Data flows only between TCS's own mail platform and TCS's own hosting environment. Under every approach in Sections 6 and 7, both ends belong to TCS. |
 | Does it use any AI / LLM or external API that data is sent to? | **No.** Classification and extraction use ordinary pattern matching. There is no AI service and no external API call carrying TCS data. |
 | Are third-party *libraries* used? | **Yes** — standard open-source Python libraries, the same ones used in essentially every modern Python application. They run inside our own environment; they are not external services. |
 | Does it require software installed on SOE desktops? | **No.** Browser access only. |
 | Does it need elevated rights on any user machine? | **No.** |
-| What does it access in Microsoft 365? | **Read-only access to one designated mailbox** (Section 9.1). Nothing else. |
+| What does it access in the mail system? | **Read-only access to one designated mailbox** (Section 9.1). Nothing else. |
 | Can it send, delete or alter email? | **No.** No write permission is requested and none is used. |
 
-The only externally-hosted things involved are **Microsoft 365 (already TCS's own)**
-and **the TCS cloud account (also TCS's own)**.
+The only externally-hosted things involved are **TCS's own mail platform** and, if
+cloud hosting is chosen, **TCS's own cloud account**. Under the internal-server
+approaches (H2 / H3) nothing leaves the TCS network at all.
 
 ---
 
@@ -358,11 +452,12 @@ and **the TCS cloud account (also TCS's own)**.
 
 | Area | Prototype today | Production (Phase 2) |
 |---|---|---|
-| Mailbox access | Read-only via the signed-in Outlook profile | Read-only Graph API, scoped to a single mailbox |
-| Credentials | None used | Client secret / certificate in the cloud secret manager, never in code or Git |
+| Mailbox access | Read-only via the signed-in Outlook profile | Read-only, scoped to a single named mailbox (Graph API / EWS / IMAP per Section 7) |
+| Credentials | None used | Client secret / certificate in a secret manager, never in code or Git |
 | Portal authentication | **Cosmetic only — not a security control** | TCS SSO via Entra ID, with viewer / admin roles |
 | Transport | localhost only | HTTPS / TLS |
-| Data at rest | Local SQLite file | Managed PostgreSQL with encryption at rest |
+| Data at rest | Local SQLite file | PostgreSQL with encryption at rest |
+| Data location | The developer's machine only | Determined by the hosting approach chosen (Sections 6, 9.5 E2) |
 | Data in the repository | No mail content, no database file and no credentials are committed to Git | Same, enforced by the pipeline |
 | Audit trail | Source email subject + pickup timestamp per record | Full audit log of who changed what |
 | Email content stored | Only the six extracted fields plus the subject line — **full email bodies and attachments are never stored** | Same |
@@ -374,13 +469,14 @@ and **the TCS cloud account (also TCS's own)**.
 | # | Risk / dependency | Impact | Mitigation |
 |---|---|---|---|
 | R1 | **No real sample docket emails yet.** The current extraction template is a best guess | **High** — extraction accuracy is unknown until real formats are seen | Requested as item G1. Extraction is isolated in one module, so rework is contained and quick |
-| R2 | **Entra ID app registration and admin consent not yet approved** | **High** — blocks the entire cloud path | This document is the request. Option C (Section 7) is an interim fallback |
-| R3 | **No TCS mailbox access for the developer yet** | Medium — all testing so far used a personal mailbox as a stand-in | Requested as item A4 |
-| R4 | **Client email formats may vary between clients, or change over time** | Medium — a format change could silently stop extraction | Build in alerting when a docket-shaped email is seen but fields fail to extract, so nothing fails silently |
-| R5 | Cloud region / data residency not yet decided | Medium — may force rework if decided late | Requested as item E2 |
-| R6 | **The prototype's login is cosmetic** | High **if** the prototype were exposed to users as-is | Explicitly flagged in Sections 3 and 11. Real authentication is Phase 2 item #2 and must land before any real user access |
-| R7 | Existing Excel data volume and quality unknown | Low–Medium | Requested as item G4 |
-| R8 | TCS may require an internal package mirror or Git server | Low | Straightforward to accommodate; asked as F1 / F3 |
+| R2 | **The hosting environment and mail platform have not been confirmed by TCS** | **High** — determines which approach in Sections 6 and 7 applies, and therefore what has to be built | All viable approaches are presented with trade-offs rather than one being assumed. Asked as decisions H1 / H2 in Section 9.0 |
+| R3 | **Entra ID app registration and admin consent not yet approved** (if Microsoft 365) | **High** — blocks the Graph API path | This document is the request. Approach H3 (Section 6) is an interim fallback needing no consent |
+| R4 | **No TCS mailbox access for the developer yet** | Medium — all testing so far used a personal mailbox as a stand-in | Requested as item A4 |
+| R5 | **Client email formats may vary between clients, or change over time** | Medium — a format change could silently stop extraction | Build in alerting when a docket-shaped email is seen but fields fail to extract, so nothing fails silently |
+| R6 | Cloud region / data residency not yet decided (if cloud is chosen) | Medium — may force rework if decided late | Requested as item E2 |
+| R7 | **The prototype's login is cosmetic** | High **if** the prototype were exposed to users as-is | Explicitly flagged in Sections 3 and 11. Real authentication is Phase 2 item #2 and must land before any real user access |
+| R8 | Existing Excel data volume and quality unknown | Low–Medium | Requested as item G4 |
+| R9 | TCS may require an internal package mirror or Git server | Low | Straightforward to accommodate; asked as F1 / F3 |
 
 ---
 
@@ -389,9 +485,9 @@ and **the TCS cloud account (also TCS's own)**.
 | Item | Cost |
 |---|---|
 | All software, libraries and frameworks used | **Zero — free and open source** (Section 5) |
-| Microsoft Graph API access | **Zero — included in existing Microsoft 365 licensing.** No additional Microsoft licence is required |
+| Mail access (Graph API, EWS or IMAP) | **Zero — included in existing mail licensing.** No additional Microsoft or vendor licence is required under any approach |
 | Development | In-house, no external vendor cost |
-| Cloud hosting | The **only** recurring cost — a small container service, a small managed PostgreSQL instance, and logging. Sizing can be estimated once volumes (R7) and the target region (E2) are confirmed |
+| Hosting | The **only** recurring cost, and it depends on the approach chosen: **H1 (cloud)** — a small container service, a small managed PostgreSQL instance and logging; **H2 / H3 (internal server or VM)** — no new spend if existing internal capacity is used. Sizing can be estimated once volumes (R8) and the chosen approach are confirmed |
 
 There is **no software licence cost and no vendor cost** in this project.
 
@@ -399,17 +495,24 @@ There is **no software licence cost and no vendor cost** in this project.
 
 ## 14. Summary of what is being asked
 
-1. **Approve the direction** — cloud-hosted, mail read via Microsoft Graph API,
-   portal accessed from SOE desktops through the browser.
-2. **Action the access requests in Section 9** — principally the Entra ID app
-   registration with read-only, single-mailbox scope (9.1), and the network / proxy
-   whitelisting (9.3, 9.4).
-3. **Provide real sample docket emails and the current Excel sheet** (9.7) — this is
-   the main functional blocker.
-4. **Confirm the cloud landing zone, region and any internal security-review process**
-   we should follow (9.5, 9.6).
+1. **Answer the two open questions** (Section 9.0): which **mail platform** hosts the
+   docket mailbox, and where the system should be **hosted**. Sections 6 and 7 set out
+   the approaches being proposed for each, with the trade-offs, so the TCS team can
+   pick what fits their environment. Everything else follows from these two answers.
+2. **Provide real sample docket emails and the current Excel sheet** (9.7) — this is
+   the main functional blocker, and it is independent of the two decisions above, so
+   it can be actioned straight away.
+3. **Action the access requests in Section 9 that apply** to the chosen combination —
+   for the recommended route, that is the Entra ID app registration with read-only,
+   single-mailbox scope (9.1) plus the network / proxy whitelisting (9.3, 9.4).
+4. **Confirm the internal process we should follow** — landing zone, region,
+   security review, package sourcing and Git hosting (9.5, 9.6).
+5. **Decide whether an interim deployment is wanted** (Approach H3, Section 6) — this
+   would put a working system inside TCS quickly, with no code change and no Entra ID
+   consent needed, while the longer approvals proceed.
 
-Once 9.1 and 9.7 are in place, Phase 2 development can begin immediately.
+Once the Section 9.0 decisions are made and real sample emails are available, Phase 2
+development can begin immediately.
 
 ---
 
