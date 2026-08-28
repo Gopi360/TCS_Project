@@ -150,15 +150,49 @@ Key points that shaped it:
   control, and as a prerequisite before any real user access. Deliberate — hiding it
   would cost credibility if TCS IT found it in review.
 - §10 answers "is this a third-party application?" as a flat table (no vendor, no
-  subscription, no SaaS, no AI/LLM service, no SOE install, no admin rights,
-  read-only on one mailbox, cannot send or delete).
+  subscription, no SaaS, no SOE install, no admin rights, read-only on one mailbox,
+  cannot send or delete). The AI question is deliberately **split in two** there:
+  *does the running system use AI?* (no) vs. *was AI used to build it?* (yes) — see
+  the AI-tooling bullet below.
 - §5 tool/licence table uses versions read from the actual installed environment.
 - The requested Entra ID scope is deliberately *self-restricting*: `Mail.Read`
   (Application) **plus an `ApplicationAccessPolicy` limiting it to one mailbox** —
   asking for the restriction ourselves reads far better in a security review than
   requesting tenant-wide mail read.
 
-User will convert this to a Word/Doc file themselves for emailing.
+- **AI-assisted development tooling is disclosed openly** (added 2026-08-28, on the
+  user telling me about each): **Claude Code** (Anthropic, Max 5x — *paid personally
+  by the user*, wants TCS to provide it going forward) and the **Antigravity** IDE
+  (Google, agentic IDE — the editor the project is written in). Both appear in §5
+  (own subsection + tool-table rows marked *not part of the delivered system*), §10,
+  §13 cost, risk R10, and as asks **F4** (TCS-provided Claude Code licence) and
+  **F5** (confirm TCS policy on AI tooling + which tools are approved).
+  **The framing that matters:** they are development tools only — the delivered app
+  contains no AI and makes no runtime call to Anthropic/Google. Written so a refusal
+  can't block the project: "affects delivery speed only, not what can be built."
+  Antigravity's licence/tier is deliberately left vague ("Vendor tool", "no cost to
+  TCS") — user never said which tier; **ask before filling that in.**
+- **§ "How to read this document" was replaced by a plain Contents index** of all 14
+  sections (user asked for an index, not an audience table), with one italic line
+  under it noting §9-11 are the TCS IT-facing ones.
+
+### Word document
+
+`docs/TCS_Docket_Automation_Documentation.docx` is generated from the markdown and
+**committed to git** (`.gitignore` has a `!docs/*.docx` exception). The **markdown is
+the source of truth** — edit `PROJECT_DOCUMENTATION.md`, then regenerate:
+
+```
+python -m pip install python-docx        # if not already installed
+python tools/md2docx.py docs/PROJECT_DOCUMENTATION.md docs/TCS_Docket_Automation_Documentation.docx
+```
+
+The converter is committed at `tools/md2docx.py`. It handles headings, styled tables (dark-blue header row,
+alternating shading), blockquote callouts, fenced code blocks, and inline
+bold/italic/`code` including code spans nested inside bold. After regenerating, verify
+with a read-back check for leftover markdown artifacts (`**`, backticks) and
+blank table header rows — both bugs were hit and fixed once already.
+
 
 ## Design summary (see spec for full detail)
 
